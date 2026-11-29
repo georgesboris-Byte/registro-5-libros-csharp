@@ -1,11 +1,10 @@
-﻿using System;
+
+using System;
+using System.IO;
 using System.Text;
 
 namespace RegistrosLibros
 {
-    // =============================================================
-    //  PARTE 1: Inicio y clase Libros
-    // =============================================================
     internal class Libros
     {
         public string Codigo { get; set; } = "";
@@ -17,85 +16,112 @@ namespace RegistrosLibros
 
         public string FormatearInfo(int numeroLibro)
         {
-            return $"  --- Libro {numeroLibro} ---\n" +
-                   $"  Código: {Codigo}\n" +
-                   $"  Título: {Titulo}\n" +
-                   $"  Autor: {Autor}\n" +
-                   $"  Año: {Anio}\n" +
-                   $"  Editorial: {Editorial}\n" +
-                   $"  Número de páginas: {NumeroPaginas}";
+            return $"--- Libro {numeroLibro} ---\n" +
+                   $"Código: {Codigo}\n" +
+                   $"Título: {Titulo}\n" +
+                   $"Autor: {Autor}\n" +
+                   $"Año: {Anio}\n" +
+                   $"Editorial: {Editorial}\n" +
+                   $"Número de páginas: {NumeroPaginas}";
         }
     }
 
     internal class Program
     {
-        const int CANTIDAD_LIBROS = 5;
+        private const int CANTIDAD_LIBROS = 5;
 
         static void Main(string[] args)
         {
             Console.OutputEncoding = Encoding.UTF8;
-            Console.Title = "Registro de Libros";
+            Console.WriteLine("REGISTRO DE 5 LIBROS");
 
-            Console.ForegroundColor = ConsoleColor.Cyan;
-            Console.WriteLine("  ╔══════════════════════════════════════════════╗");
-            Console.WriteLine("  ║          REGISTRO DE 5 LIBROS (POO)          ║");
-            Console.WriteLine("  ╚══════════════════════════════════════════════╝");
-            Console.ResetColor();
-            Console.WriteLine();
-
-            // =========================================================
-            //  PARTE 2: Arreglo de 5 objetos y captura por teclado
-            // =========================================================
             Libros[] biblioteca = new Libros[CANTIDAD_LIBROS];
 
             for (int i = 0; i < biblioteca.Length; i++)
             {
-                Console.ForegroundColor = ConsoleColor.Yellow;
-                Console.WriteLine($"  Ingresando datos del Libro {i + 1}:");
-                Console.ResetColor();
+                Console.WriteLine($"Ingrese los datos del libro {i + 1}");
 
                 Libros libro = new Libros();
 
-                Console.Write("  Código: ");
-                libro.Codigo = Console.ReadLine() ?? "";
-
-                Console.Write("  Título: ");
-                libro.Titulo = Console.ReadLine() ?? "";
-
-                Console.Write("  Autor: ");
-                libro.Autor = Console.ReadLine() ?? "";
-                int anio;
-                Console.Write("  Año: ");
-                string entradaAnio = Console.ReadLine() ?? "0";
-                while (!int.TryParse(entradaAnio, out anio) || anio <= 0)
-                {
-                    Console.Write("  Año inválido. Por favor, ingrese un año válido: ");
-                    entradaAnio = Console.ReadLine() ?? "0";
-                }
-                libro.Anio = anio;
-                Console.Write("  Editorial: ");
-                libro.Editorial = Console.ReadLine() ?? "";
-                int paginas;
-                Console.Write("  Número de páginas: ");
-                string entradaPaginas = Console.ReadLine() ?? "0";
-                while (!int.TryParse(entradaPaginas, out paginas) || paginas <= 0)
-                {
-                    Console.Write("  Número de páginas inválido. Por favor, ingrese un número válido: ");
-                    entradaPaginas = Console.ReadLine() ?? "0";
-                }
-                libro.NumeroPaginas = paginas;
+                libro.Codigo = LeerTexto("Código: ");
+                libro.Titulo = LeerTexto("Título: ");
+                libro.Autor = LeerTexto("Autor: ");
+                libro.Anio = LeerEnteroPositivo("Año: ");
+                libro.Editorial = LeerTexto("Editorial: ");
+                libro.NumeroPaginas = LeerEnteroPositivo("Número de páginas: ");
 
                 biblioteca[i] = libro;
                 Console.WriteLine();
             }
 
-            // =========================================================
-            //  PENDIENTE PARA LOS DEMÁS INTEGRANTES:
-            //  - Validaciones seguras y detalles visuales
-            //  - Mostrar todos los libros en pantalla ("Libro 1", etc.)
-            //  - Guardar en archivo .txt y mostrar la ruta
-            //  - Capturas, README.md y PDF final
-            // =========================================================
+            StringBuilder contenido = new StringBuilder();
+            contenido.AppendLine("REGISTRO DE 5 LIBROS");
+
+            Console.WriteLine("\nLIBROS REGISTRADOS");
+
+            for (int i = 0; i < biblioteca.Length; i++)
+            {
+                string informacion = biblioteca[i].FormatearInfo(i + 1);
+
+                Console.WriteLine(informacion);
+                Console.WriteLine();
+
+                contenido.AppendLine(informacion);
+                contenido.AppendLine();
+            }
+
+            string rutaArchivo = Path.Combine(
+                AppContext.BaseDirectory,
+                "LibrosRegistrados.txt"
+            );
+
+            try
+            {
+                File.WriteAllText(rutaArchivo, contenido.ToString(), Encoding.UTF8);
+
+                Console.WriteLine("Los libros se guardaron correctamente.");
+                Console.WriteLine($"Archivo: {rutaArchivo}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error al guardar: {ex.Message}");
+            }
+
+            Console.WriteLine("\nPresione una tecla para salir...");
+            Console.ReadKey();
+        }
+
+        private static string LeerTexto(string mensaje)
+        {
+            string? valor;
+
+            do
+            {
+                Console.Write(mensaje);
+                valor = Console.ReadLine();
+
+                if (string.IsNullOrWhiteSpace(valor))
+                {
+                    Console.WriteLine("Este campo no puede quedar vacío.");
+                }
+            }
+            while (string.IsNullOrWhiteSpace(valor));
+
+            return valor.Trim();
+        }
+
+        private static int LeerEnteroPositivo(string mensaje)
+        {
+            int valor;
+
+            Console.Write(mensaje);
+
+            while (!int.TryParse(Console.ReadLine(), out valor) || valor <= 0)
+            {
+                Console.Write("Ingrese un número válido mayor que cero: ");
+            }
+
+            return valor;
         }
     }
 }
